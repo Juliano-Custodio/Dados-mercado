@@ -1,0 +1,16 @@
+name: Diagnóstico das fontes
+on:
+  workflow_dispatch:
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Testar cada fonte a partir do GitHub
+        run: |
+          t() { echo "== $1"; curl -sS --http1.1 -A "Mozilla/5.0" -m 60 -r 0-200000 -o /tmp/x -w "http=%{http_code} bytes=%{size_download} ip=%{remote_ip}\n" "$2" || echo "FALHOU"; }
+          curl -s -m 20 https://ipinfo.io/country || true
+          t tesouro "https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/PrecoTaxaTesouroDireto.csv"
+          t b3 "https://bvmf.bmfbovespa.com.br/InstDados/SerHist/COTAHIST_A2026.ZIP"
+          t cvm "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/ITR/DADOS/itr_cia_aberta_2026.zip"
+          t bcb "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/3?formato=json"
