@@ -39,7 +39,16 @@ TIPOS = [
 if len(sys.argv) > 2:
     bruto = open(sys.argv[2], "rb").read()
 else:
-    bruto = urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "central-tesouro"}), timeout=300).read()
+    for tentativa in range(5):  # o site do Tesouro derruba conexões de vez em quando: insiste antes de desistir
+        try:
+            req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) dados-mercado", "Accept": "text/csv,*/*"})
+            bruto = urllib.request.urlopen(req, timeout=300).read()
+            break
+        except Exception as e:
+            print(f"tentativa {tentativa + 1} falhou: {e}", file=sys.stderr)
+            if tentativa == 4:
+                raise
+            time.sleep(20 * (tentativa + 1))
 num = lambda s: float(s.replace(".", "").replace(",", ".")) if s.strip() else 0.0
 iso = lambda s: f"{s[6:]}-{s[3:5]}-{s[:2]}"
 series = defaultdict(lambda: defaultdict(dict))
