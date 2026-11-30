@@ -40,9 +40,7 @@ Com a cópia lá, o arquivo local tem prioridade sobre o `rewrite` e a página c
 | O Fundamentalista | `/dados/o-fundamentalista/dados.json`, `/dados/o-fundamentalista/base/grupos.json`, `/dados/o-fundamentalista/base/series/0.json` a `9.json` | `o-fundamentalista/` (mesmos nomes de hoje) |
 | Central do Tesouro Direto (nova) | `/dados/tesouro-direto/indice.json`, `macro.json` e um arquivo por tipo (`prefixado.json`, `ipca-juros.json`...) | `tesouro-direto/` |
 
-A página do Tesouro (arquivo `tesouro.html`, entregue à parte) pede `dados/indice.json` e
-`dados/<tipo>.json` em caminho relativo. Ao colocar no site, trocar o prefixo `dados/` por
-`/dados/tesouro-direto/`, como foi feito no Fundamentalista.
+A página do Tesouro está neste repositório, em `paginas/central-do-tesouro-direto.html`. Ela já sabe onde buscar: quando roda em `julianocustodio.life`, lê de `/dados/tesouro-direto/`; fora do site, lê da pasta `dados/` ao lado. **Não é preciso trocar nenhum caminho dentro do arquivo.** Endereço sugerido: `/ferramentas/central-do-tesouro-direto`, ao lado de O Fundamentalista. Testada em 30/11/2026 contra os dados que o site já serve: os 8 tipos de título abrem, sem erro, no computador e no celular.
 
 ## 4. Como conferir que funcionou
 

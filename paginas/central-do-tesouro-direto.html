@@ -1,0 +1,368 @@
+<title>Central do Tesouro Direto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/* Identidade de julianocustodio.life (a mesma do comparador e de O Fundamentalista): fundo branco, cartões
+   cinza-claro de canto 20px, verde EQI na ação. No gráfico, o preço é verde e a taxa é laranja, cada um no seu eixo. */
+:root {
+  --bg: #ffffff; --surface: #f3f4f3; --field: #ffffff; --ink: #141414; --muted: #585858;
+  --line: #00000014; --grid: #0000000f; --acao: #004031; --acao-tinta: #ffffff; --menta: #00c796;
+  --tag: #a8d5c6; --tag-tinta: #00291e; --chip: #e6e8e6; --taxa: #c2410c; --ipca: #6d28d9; --sobe: #00805f; --desce: #b3261e; --aviso: #8a5a00; --aviso-bg: #fff4dc;
+  --f-body: "switzer", "Switzer", "Inter Tight", system-ui, sans-serif;
+  --f-num: "GeistMono", "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+:root[data-tema="escuro"] {
+  --bg: #121316; --surface: #1a1c20; --field: #121316; --ink: #e8e6e1; --muted: #9a9a9a; --line: #ffffff1f;
+  --grid: #ffffff14; --acao: #00c796; --acao-tinta: #04120e; --menta: #2ad8ab; --tag: #00503d; --tag-tinta: #e8e6e1;
+  --chip: #25282d; --taxa: #ffa257; --ipca: #b79cff; --sobe: #2ad8ab; --desce: #f2877f; --aviso: #f0c46c; --aviso-bg: #2e2614; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.25rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.1; }
+h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; color: var(--acao); }
+.sobre { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; border-bottom: 2px solid var(--acao); display: inline-block; padding-bottom: 6px; margin-bottom: 12px; }
+.lede { color: var(--muted); margin: 8px 0 0; font-size: 1.02rem; }
+.tema-btn { float: right; font: inherit; font-size: 0.85rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.fonte { background: var(--surface); color: var(--muted); border-radius: 12px; padding: 10px 14px; font-size: 0.88rem; width: fit-content; max-width: 100%; }
+.fonte b { color: var(--ink); }
+.panel { background: var(--surface); border-radius: 20px; padding: 22px; min-width: 0; }
+.lbl { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.hint { color: var(--muted); font-size: 0.86rem; }
+.num { font-family: var(--f-num); }
+
+/* tipos de título: um cartão por tipo */
+.tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.tipo { font: inherit; text-align: left; border: 2px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 16px; padding: 12px 14px; cursor: pointer; display: grid; gap: 2px; min-width: 0; transition: border-color .15s; }
+.tipo:hover { border-color: var(--acao); }
+.tipo b { font-size: 1.02rem; font-weight: 600; letter-spacing: -0.015em; color: var(--acao); }
+.tipo span { font-size: 0.8rem; color: var(--muted); }
+.tipo i { font-style: normal; font-family: var(--f-num); font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+.tipo[aria-pressed="true"] { background: var(--acao); border-color: var(--acao); }
+.tipo[aria-pressed="true"] b, .tipo[aria-pressed="true"] span, .tipo[aria-pressed="true"] i { color: var(--acao-tinta); }
+.tipo[aria-pressed="true"] span, .tipo[aria-pressed="true"] i { opacity: .85; }
+
+/* vencimentos */
+.vencs { display: flex; flex-wrap: wrap; gap: 8px; }
+.venc { font: inherit; font-family: var(--f-num); font-size: 0.92rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.venc:hover { border-color: var(--acao); }
+.venc[aria-pressed="true"] { background: var(--acao); color: var(--acao-tinta); border-color: var(--acao); font-weight: 600; }
+.venc.fora { color: var(--muted); border-style: dashed; }
+.linha-venc { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.check { display: inline-flex; gap: 8px; align-items: center; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--acao); }
+
+.seg { display: inline-flex; background: var(--chip); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 0.86rem; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--acao); color: var(--acao-tinta); font-weight: 600; }
+
+/* gráfico principal */
+.cab-graf { display: flex; flex-wrap: wrap; gap: 12px 20px; justify-content: space-between; align-items: flex-start; }
+.cab-graf h2 { font-size: 1.45rem; }
+.selo { display: inline-block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: var(--tag); color: var(--tag-tinta); margin-left: 8px; vertical-align: middle; }
+.selo.fora { background: var(--aviso-bg); color: var(--aviso); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+.kpi { background: var(--bg); border-radius: 14px; padding: 10px 14px; display: grid; gap: 1px; min-width: 0; border-left: 4px solid var(--line); }
+.kpi.pu { border-left-color: var(--acao); } .kpi.tx { border-left-color: var(--taxa); }
+.kpi span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--muted); }
+.kpi b { font-family: var(--f-num); font-size: 1.2rem; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
+.kpi small { font-size: 0.78rem; color: var(--muted); }
+.leg { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.86rem; color: var(--muted); margin: 10px 0 2px; }
+.leg span { display: inline-flex; align-items: center; gap: 7px; }
+.leg i { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+.leg .check { color: var(--ink); gap: 6px; } .leg i.tr { height: 0; border-top: 3px dashed currentColor; background: none; border-radius: 0; } .leg i.tr.pt { border-top-style: dotted; }
+.box { position: relative; } .box svg { cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.medida { background: var(--bg); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+.med-cab { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+.limpar { margin-left: auto; font: inherit; font-size: 0.82rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+.med-itens { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+.med-item { display: grid; gap: 1px; padding-left: 10px; border-left: 4px solid var(--line); min-width: 0; }
+.med-item.pu { border-left-color: var(--acao); } .med-item.tx { border-left-color: var(--taxa); }
+.med-item span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--muted); }
+.med-item b { font-family: var(--f-num); font-size: 1.2rem; font-weight: 500; } .med-item b.sobe { color: var(--sobe); } .med-item b.desce { color: var(--desce); }
+.med-item small { font-size: 0.78rem; color: var(--muted); }
+.med-item .par { display: flex; flex-wrap: wrap; gap: 2px 18px; } .med-item .par div { display: grid; } .med-item .par em { font-style: normal; font-size: 0.72rem; color: var(--muted); } .med-item .par b { font-size: 1.05rem; }
+.med-itens { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.box svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.tip { position: absolute; top: 6px; transform: translateX(-50%); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 0.8rem; pointer-events: none; box-shadow: 0 4px 14px #0000001f; white-space: nowrap; }
+.tip div { display: flex; align-items: center; gap: 6px; }
+.tip i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.tip b { font-family: var(--f-num); font-weight: 600; }
+.leitura { font-size: 0.92rem; color: var(--muted); margin: 10px 0 0; }
+.leitura b { color: var(--ink); }
+
+/* todos os prazos do tipo, em miniaturas */
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
+.mini { font: inherit; text-align: left; color: var(--ink); background: var(--bg); border: 2px solid transparent; border-radius: 14px; padding: 12px 12px 8px; cursor: pointer; min-width: 0; }
+.mini:hover { border-color: var(--acao); }
+.mini[aria-pressed="true"] { border-color: var(--acao); }
+.mini-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mini-cab b { font-family: var(--f-num); font-size: 1.05rem; font-weight: 600; color: var(--acao); }
+.mini-cab span { font-family: var(--f-num); font-size: 0.82rem; }
+.mini-cab .tx { color: var(--taxa); }
+.mini svg { width: 100%; height: auto; display: block; margin-top: 6px; }
+.notes { color: var(--muted); font-size: 0.82rem; }
+.notes p { margin: 0 0 6px; }
+@media (max-width: 640px) { .panel { padding: 16px; border-radius: 16px; } .cab-graf h2 { font-size: 1.2rem; }
+  .tipos { grid-template-columns: 1fr 1fr; gap: 8px; } .tipo { padding: 10px 12px; border-radius: 14px; } .tipo b { font-size: 0.92rem; } .tipo span { display: none; } .tipo i { font-size: 0.7rem; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 8px; } .kpi { padding: 8px 10px; } .kpi b { font-size: 1.02rem; } .kpi span { font-size: 0.64rem; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <button class="tema-btn" id="temaBtn" type="button">☾ Tema escuro</button>
+    <div class="sobre">Ferramentas</div>
+    <h1>Central do Tesouro Direto</h1>
+    <p class="lede">O histórico de cada título público: o preço e a taxa, dia a dia, no mesmo gráfico.</p>
+  </header>
+  <div class="fonte" id="fonte">Carregando os dados…</div>
+
+  <section aria-label="Tipo de título">
+    <span class="lbl">1. Escolha o tipo de título</span>
+    <div class="tipos" id="tipos"></div>
+  </section>
+
+  <section aria-label="Vencimento">
+    <div class="linha-venc">
+      <span class="lbl" style="margin:0">2. Escolha o vencimento</span>
+      <label class="check"><input type="checkbox" id="verVencidos"> Mostrar também os que já venceram ou saíram de venda</label>
+    </div>
+    <div class="vencs" id="vencs"></div>
+  </section>
+
+  <section class="panel" id="principal" aria-live="polite"></section>
+
+  <section class="panel">
+    <h2 id="tMinis">Todos os prazos</h2>
+    <div class="hint" id="sMinis"></div>
+    <div class="minis" id="minis"></div>
+  </section>
+
+  <div class="notes">
+    <p><b>Como ler.</b> A linha verde é o preço unitário (PU) do título, no eixo da esquerda. A linha laranja é a taxa de juros que o título pagava a quem comprasse naquele dia, no eixo da direita. Nos títulos prefixados e de inflação, as duas andam em sentidos opostos: quando a taxa sobe, o preço cai, e quem vende antes do vencimento pode receber menos do que pagou.</p>
+    <p><b>Acumulado e variação.</b> Na medição entre dois pontos, a Selic e o IPCA aparecem de dois jeitos. O acumulado é quanto o índice rendeu ou subiu no intervalo. A variação é quanto a própria taxa mudou entre o primeiro e o segundo ponto, em pontos percentuais (p.p.): a Selic pode ter acumulado 7% num período em que a taxa começou e terminou no mesmo nível, com variação zero. No IPCA, a variação compara a inflação de 12 meses nas duas datas.</p>
+    <p><b>O que os números são.</b> Taxa e preço de compra da manhã de cada dia útil, publicados pelo Tesouro Nacional. Nos dias em que a venda do título estava suspensa, valem a taxa e o preço de resgate. No Tesouro Selic, a taxa é o ágio ou deságio sobre a Selic. No IPCA+, Renda+ e Educa+, é a taxa real, acima da inflação.</p>
+    <p>Preço e taxa passados não garantem resultado futuro. Esta página é informativa e não é recomendação de investimento.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const nf = d => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fR = v => "R$ " + nf(2).format(v), fT = v => nf(2).format(v) + "%", fEixoR = v => nf(Math.abs(v) >= 100 ? 0 : 2).format(v);
+  const dataBR = iso => iso.split("-").reverse().join("/");
+  const MS = 864e5, dia = iso => Math.round(Date.parse(iso + "T00:00:00Z") / MS), isoDe = n => new Date(n * MS).toISOString().slice(0, 10);
+
+  // tema claro por padrão; a escolha fica guardada no navegador
+  const temaBtn = $("temaBtn");
+  const aplicarTema = escuro => { if (escuro) document.documentElement.setAttribute("data-tema", "escuro"); else document.documentElement.removeAttribute("data-tema"); temaBtn.textContent = escuro ? "☀ Tema claro" : "☾ Tema escuro"; };
+  let escuro = false; try { escuro = localStorage.getItem("tema") === "escuro"; } catch (_) {}
+  aplicarTema(escuro);
+  temaBtn.addEventListener("click", () => { escuro = !escuro; aplicarTema(escuro); try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (_) {} });
+
+  // de onde vêm os dados: no site, da pasta que aponta para o repositório público dados-mercado; fora dele (prévia, teste), da pasta ao lado
+  const DADOS = /(^|\.)julianocustodio\.life$/.test(location.hostname) ? "/dados/tesouro-direto/" : "dados/";
+  let IDX = null; const cache = new Map();
+  const st = { tipo: "prefixado", venc: "", per: "5", vencidos: false, selic: false, ipca: false };
+  let MACRO = null, med = { a: null, b: null };  // Selic e IPCA do Banco Central; os dois pontos da medição
+  const PERIODOS = [["1", "1 ano"], ["3", "3 anos"], ["5", "5 anos"], ["10", "10 anos"], ["t", "Tudo"]];
+  const baixar = k => { if (!cache.has(k)) cache.set(k, fetch(`${DADOS}${k}.json`).then(r => r.json())); return cache.get(k); };
+  const tipoAtual = () => IDX.tipos.find(t => t.k === st.tipo) || IDX.tipos[0];
+  const ST_NOME = { venda: "em venda", resgate: "só resgate", vencido: "encerrado" };
+
+  // endereço: #tipo-vencimento-período (ex.: #ipca-juros-2035-05-15-5), só letras, números e hífens
+  function lerHash() {
+    const h = location.hash.slice(1); if (!h || !IDX) return;
+    const t = IDX.tipos.slice().sort((a, b) => b.k.length - a.k.length).find(t => h === t.k || h.startsWith(t.k + "-")); if (!t) return;
+    st.tipo = t.k; const resto = h.slice(t.k.length + 1), m = resto.match(/^(\d{4}-\d{2}-\d{2})(?:-(1|3|5|10|t))?(?:-(s?i?))?$/);
+    if (m) { st.venc = m[1]; if (m[2]) st.per = m[2]; st.selic = (m[3] || "").includes("s"); st.ipca = (m[3] || "").includes("i"); const x = t.tit.find(x => x.v === m[1]); if (x && x.st !== "venda") st.vencidos = true; }
+  }
+  const gravarHash = () => { try { history.replaceState(null, "", "#" + st.tipo + (st.venc ? "-" + st.venc + "-" + st.per + (st.selic || st.ipca ? "-" + (st.selic ? "s" : "") + (st.ipca ? "i" : "") : "") : "")); } catch (_) {} };
+
+  function render() {
+    const T = tipoAtual(); st.tipo = T.k;
+    $("tipos").innerHTML = IDX.tipos.map(t => { const n = t.tit.filter(x => x.st === "venda").length;
+      return `<button class="tipo" type="button" data-tipo="${t.k}" aria-pressed="${t.k === T.k}"><b>${esc(t.n)}</b><span>${esc(t.desc)}</span><i>${n ? n + " em venda" : "só resgate"} · ${t.tit.length} no histórico</i></button>`; }).join("");
+    const emVenda = T.tit.filter(x => x.st === "venda");
+    if (!emVenda.length) st.vencidos = true;
+    $("verVencidos").checked = st.vencidos; $("verVencidos").disabled = !emVenda.length;
+    const lista = st.vencidos ? T.tit : emVenda;
+    if (!lista.some(x => x.v === st.venc)) st.venc = (emVenda[Math.min(1, emVenda.length - 1)] || lista[lista.length - 1]).v;
+    $("vencs").innerHTML = lista.map(x => `<button class="venc${x.st === "venda" ? "" : " fora"}" type="button" data-venc="${x.v}" aria-pressed="${x.v === st.venc}" title="Vence em ${dataBR(x.v)} · ${ST_NOME[x.st]}">${x.v.slice(0, 4)}${lista.filter(y => y.v.slice(0, 4) === x.v.slice(0, 4)).length > 1 ? "/" + x.v.slice(5, 7) : ""}</button>`).join("");
+    gravarHash();
+    const alvo = st.tipo + st.venc;
+    $("principal").innerHTML = `<p class="hint">Carregando o histórico…</p>`;
+    baixar(T.k).then(D => { if (alvo !== st.tipo + st.venc) return; desenharPrincipal(T, D); desenharMinis(T, D, lista); })
+      .catch(e => { console.error(e); $("principal").innerHTML = `<p class="hint">Não foi possível carregar o histórico deste título.</p>`; });
+  }
+
+  // recorte do período: devolve índices [a, b) da série
+  function recorte(S, per) {
+    const n = S.d.length; if (per === "t") return [0, n];
+    const corte = S.d[n - 1] - Math.round(+per * 365.25); let a = 0; while (a < n - 1 && S.d[a] < corte) a++; return [a, n];
+  }
+  const passoBom = bruto => { const p10 = Math.pow(10, Math.floor(Math.log10(bruto))); return [1, 2, 2.5, 5, 10].map(f => f * p10).find(p => p >= bruto); };
+  function escala(vals, n) {
+    let lo = Math.min(...vals), hi = Math.max(...vals); if (hi === lo) { hi += Math.abs(hi) * 0.01 || 0.1; lo -= Math.abs(lo) * 0.01 || 0.1; }
+    const p = passoBom((hi - lo) / n); lo = Math.floor(lo / p) * p; hi = Math.ceil(hi / p) * p; const t = []; for (let v = lo; v <= hi + p / 1e6; v += p) t.push(+v.toFixed(8)); return { lo, hi, t };
+  }
+  const graficos = new Map();
+  // meta da Selic no dia (a base guarda só os dias em que mudou) e IPCA acumulado em 12 meses no mês do dia
+  function selicEm(iso) { const L = MACRO.selic; let lo = 0, hi = L.length - 1; if (iso < L[0][0]) return null; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (L[mid][0] <= iso) lo = mid; else hi = mid - 1; } return L[lo][1]; }
+  const mesIdx = iso => (+iso.slice(0, 4) - +MACRO.ipca.m0.slice(0, 4)) * 12 + (+iso.slice(5, 7) - +MACRO.ipca.m0.slice(5, 7));
+  function ipca12Em(iso) { const v = MACRO.ipca.v, i = Math.min(mesIdx(iso) - 1, v.length - 1); if (i < 11) return null; let f = 1; for (let k = i - 11; k <= i; k++) f *= 1 + v[k] / 100; return (f - 1) * 100; }
+  // acumulados entre duas datas: Selic pela meta, em dias corridos (aproximação); IPCA pelos meses cheios entre as datas
+  function selicAcum(a, b) { let f = 0; const L = MACRO.selic; for (let i = 0; i < L.length; i++) { const ini = Math.max(dia(L[i][0]), a), fim = Math.min(i + 1 < L.length ? dia(L[i + 1][0]) : Infinity, b); if (fim > ini) f += Math.log(1 + L[i][1] / 100) * (fim - ini) / 365.25; } return (Math.exp(f) - 1) * 100; }
+  function ipcaAcum(isoA, isoB) { const v = MACRO.ipca.v, i0 = mesIdx(isoA), i1 = Math.min(mesIdx(isoB), v.length); if (i1 <= i0 || i0 < 0) return null; let f = 1; for (let k = i0; k < i1; k++) f *= 1 + v[k] / 100; return { pct: (f - 1) * 100, meses: i1 - i0 }; }
+
+  function desenharPrincipal(T, D) {
+    const S = D[st.venc], info = T.tit.find(x => x.v === st.venc), base = dia(S.d0);
+    const [a, b] = recorte(S, st.per), n = b - a;
+    const dd = S.d.slice(a, b), tt = S.t.slice(a, b), pp = S.p.slice(a, b);
+    const estreito = window.innerWidth < 640, W = estreito ? 560 : 1000, H = estreito ? 380 : 400, fs = estreito ? 15 : 12, m = { t: estreito ? 16 : 34, r: estreito ? 58 : 70, b: 30, l: estreito ? 70 : 84 };
+    const extras = [];
+    if (MACRO && st.selic) extras.push({ rot: "Selic (meta)", cor: "var(--ink)", traco: "7 4", vals: dd.map(d => selicEm(isoDe(base + d))) });
+    if (MACRO && st.ipca) extras.push({ rot: "IPCA em 12 meses", cor: "var(--ipca)", traco: "2 4", vals: dd.map(d => ipca12Em(isoDe(base + d))) });
+    const eP = escala(pp, 5), eT = escala(tt.concat(...extras.map(x => x.vals.filter(v => v !== null))), 5);
+    // os dois eixos usam o mesmo número de linhas de grade, para as marcas dos dois lados coincidirem
+    const nl = Math.max(eP.t.length, eT.t.length); for (const e of [eP, eT]) { const p = e.t[1] - e.t[0]; while (e.t.length < nl) { e.t.push(+(e.hi + p).toFixed(8)); e.hi += p; } }
+    const x0 = dd[0], x1 = dd[n - 1], x = d => m.l + (x1 === x0 ? 0 : (d - x0) / (x1 - x0)) * (W - m.l - m.r);
+    const yP = v => m.t + (eP.hi - v) / (eP.hi - eP.lo) * (H - m.t - m.b), yT = v => m.t + (eT.hi - v) / (eT.hi - eT.lo) * (H - m.t - m.b);
+    let s = "";
+    eP.t.forEach((v, i) => { const y = yP(v);
+      s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" style="stroke:var(--grid)"/>` +
+        `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="${fs}" style="fill:var(--acao)" font-family="Geist Mono, monospace">${fEixoR(v)}</text>` +
+        `<text x="${W - m.r + 8}" y="${y + 4}" font-size="${fs}" style="fill:var(--taxa)" font-family="Geist Mono, monospace">${nf(2).format(eT.t[i])}%</text>`; });
+    // marcas do eixo do tempo: anos; em períodos curtos, meses
+    const anos = (x1 - x0) / 365.25, d0 = new Date((base + x0) * MS), d1 = new Date((base + x1) * MS);
+    const cada = anos > 14 ? 4 : anos > 7 ? 2 : 1, meses = anos <= 3.2, cadaMes = anos <= 1.2 ? (estreito ? 3 : 2) : anos <= 2 ? (estreito ? 6 : 3) : 6;
+    for (let y = d0.getUTCFullYear(), mes = meses ? d0.getUTCMonth() + 1 : 0; ; ) {
+      if (meses) { mes++; if (mes > 11) { mes = 0; y++; } } else y++;
+      const t = Date.UTC(y, mes, 1); if (t > +d1) break;
+      if (!meses && y % cada) continue; if (meses && mes % cadaMes) continue;
+      const xx = x(t / MS - base);
+      s += `<line x1="${xx}" x2="${xx}" y1="${H - m.b}" y2="${H - m.b + 5}" style="stroke:var(--line)"/><text x="${xx}" y="${H - 8}" text-anchor="middle" font-size="${fs}" style="fill:var(--muted)">${meses ? ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][mes] + "/" + String(y).slice(2) : y}</text>`;
+    }
+    // no máximo ~1.200 pontos desenhados: em 20 anos, um ponto a cada poucos dias não muda a figura
+    const xpos = i => x(dd[i]).toFixed(1), salto = Math.max(1, Math.ceil(n / 1200)), caminho = (vals, y) => { let d = ""; for (let i = 0; i < n; i += salto) d += (i ? "L" : "M") + x(dd[i]).toFixed(1) + " " + y(vals[i]).toFixed(1); if ((n - 1) % salto) d += "L" + x(dd[n - 1]).toFixed(1) + " " + y(vals[n - 1]).toFixed(1); return d; };
+    for (const x of extras) { let d = "", pen = false; for (let i = 0; i < n; i += salto) { const v = x.vals[i]; if (v === null) { pen = false; continue; } d += (pen ? "L" : "M") + xpos(i) + " " + yT(v).toFixed(1); pen = true; }
+      s += `<path d="${d}" fill="none" style="stroke:${x.cor}" stroke-width="1.8" stroke-dasharray="${x.traco}" stroke-linejoin="round"/>`; }
+    s += `<path d="${caminho(tt, yT)}" fill="none" style="stroke:var(--taxa)" stroke-width="2" stroke-linejoin="round"/>` +
+      `<path d="${caminho(pp, yP)}" fill="none" style="stroke:var(--acao)" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<circle cx="${x(x1)}" cy="${yT(tt[n - 1])}" r="4" style="fill:var(--taxa);stroke:var(--surface)" stroke-width="2"/><circle cx="${x(x1)}" cy="${yP(pp[n - 1])}" r="4" style="fill:var(--acao);stroke:var(--surface)" stroke-width="2"/>`;
+    if (!estreito) s += `<text x="${m.l - 8}" y="13" text-anchor="end" font-size="11.5" font-weight="600" style="fill:var(--acao)">Preço (R$)</text><text x="${W - m.r + 8}" y="13" font-size="11.5" font-weight="600" style="fill:var(--taxa)">Taxa</text>`;
+    graficos.set("g", { dd, tt, pp, base, W, H, m, x0, x1, extras, idx: T.idx, cupom: /juros|renda|educa/.test(T.k) });
+    med = { a: null, b: null };
+    const tMin = Math.min(...tt), tMax = Math.max(...tt), iMin = tt.indexOf(tMin), iMax = tt.indexOf(tMax), varP = (pp[n - 1] / pp[0] - 1) * 100;
+    const curto = st.per !== "t" && a === 0 && (x1 - x0) < +st.per * 365.25 - 20;  // o título existe há menos tempo que o período pedido
+    const perNome = st.per === "t" || curto ? "desde " + dataBR(isoDe(base + x0)) : "em " + PERIODOS.find(p => p[0] === st.per)[1], data = i => dataBR(isoDe(base + dd[i]));
+    const acima = Math.round(tt.filter(v => v < tt[n - 1]).length / n * 100);
+    $("principal").innerHTML =
+      `<div class="cab-graf"><div><h2>Tesouro ${esc(T.n)} ${st.venc.slice(0, 4)}<span class="selo${info.st === "venda" ? "" : " fora"}">${ST_NOME[info.st]}</span></h2>` +
+      `<div class="hint">Vence em ${dataBR(st.venc)} · ${esc(T.desc)} · no histórico desde ${dataBR(S.d0)}</div></div>` +
+      `<div class="seg" role="group" aria-label="Período">${PERIODOS.map(([k, r]) => `<button type="button" data-per="${k}" aria-pressed="${st.per === k}">${r}</button>`).join("")}</div></div>` +
+      `<div class="kpis"><div class="kpi pu"><span>Preço em ${data(n - 1)}</span><b>${fR(pp[n - 1])}</b><small>${varP >= 0 ? "+" : ""}${nf(1).format(varP)}% ${perNome}</small></div>` +
+      `<div class="kpi tx"><span>Taxa em ${data(n - 1)}</span><b>${fT(tt[n - 1])}</b><small>${T.idx === "pré" ? "ao ano" : T.idx === "Selic" ? "sobre a Selic" : "ao ano + " + T.idx}</small></div>` +
+      `<div class="kpi tx"><span>Maior taxa do período</span><b>${fT(tMax)}</b><small>em ${data(iMax)}</small></div>` +
+      `<div class="kpi tx"><span>Menor taxa do período</span><b>${fT(tMin)}</b><small>em ${data(iMin)}</small></div></div>` +
+      `<div class="leg"><span><i style="background:var(--acao)"></i>Preço unitário (eixo da esquerda)</span><span><i style="background:var(--taxa)"></i>Taxa (eixo da direita)</span>` +
+      (MACRO ? `<label class="check"><input type="checkbox" data-extra="selic"${st.selic ? " checked" : ""}><i class="tr" style="color:var(--ink)"></i>Selic</label><label class="check"><input type="checkbox" data-extra="ipca"${st.ipca ? " checked" : ""}><i class="tr pt" style="color:var(--ipca)"></i>IPCA em 12 meses</label>` : "") + `</div>` +
+      `<div class="box"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Preço e taxa do Tesouro ${esc(T.n)} ${st.venc.slice(0, 4)} ${perNome}" data-g="g">${s}` +
+      `<rect class="faixa" y="${m.t}" height="${H - m.t - m.b}" width="0" style="fill:var(--menta);opacity:.16" visibility="hidden"/><line class="pA" y1="${m.t}" y2="${H - m.b}" style="stroke:var(--ink)" stroke-width="1.5" visibility="hidden"/><line class="pB" y1="${m.t}" y2="${H - m.b}" style="stroke:var(--ink)" stroke-width="1.5" visibility="hidden"/><line class="cur" y1="${m.t}" y2="${H - m.b}" style="stroke:var(--ink);opacity:.35" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg><div class="tip" hidden></div></div>` +
+      (n > 60 ? `<p class="leitura">A taxa de ${data(n - 1)} é maior que a de <b>${acima}%</b> dos dias do período` + (T.idx === "Selic" ? "." : acima >= 75 ? ", ou seja, o título está pagando perto do máximo que já pagou nesse intervalo." : acima <= 25 ? ", ou seja, o título está pagando perto do mínimo que já pagou nesse intervalo." : ".") + `</p>` : "") +
+      `<div class="medida" id="medida"><span class="hint">Para medir um intervalo, <b>clique e arraste</b> sobre o gráfico, ou clique em dois pontos.</span></div>` +
+      (extras.length && T.idx === "Selic" ? `<p class="hint" style="margin:8px 0 0">No Tesouro Selic a taxa é só o ágio sobre a Selic, perto de zero: com a Selic no mesmo eixo, a linha laranja fica achatada embaixo.</p>` : "") +
+      (S.r.length ? `<p class="hint" style="margin:8px 0 0">Em ${S.r.length} ${S.r.length === 1 ? "dia" : "dias"} deste histórico a venda do título estava suspensa; neles valem a taxa e o preço de resgate.</p>` : "");
+  }
+
+  function desenharMinis(T, D, lista) {
+    $("tMinis").textContent = "Todos os prazos do Tesouro " + T.n;
+    $("sMinis").textContent = `${lista.length} ${lista.length === 1 ? "vencimento" : "vencimentos"}, no mesmo período do gráfico de cima. Clique em um para abrir.`;
+    $("minis").innerHTML = lista.map(info => {
+      const S = D[info.v], [a, b] = recorte(S, st.per), n = b - a, W = 260, H = 84, dd = S.d, lin = (vals, cor, larg) => {
+        if (n < 2) return ""; let lo = Infinity, hi = -Infinity; for (let i = a; i < b; i++) { if (vals[i] < lo) lo = vals[i]; if (vals[i] > hi) hi = vals[i]; }
+        const salto = Math.max(1, Math.ceil(n / 160)); let d = "";
+        for (let i = a; i < b; i += salto) d += (d ? "L" : "M") + ((dd[i] - dd[a]) / ((dd[b - 1] - dd[a]) || 1) * W).toFixed(1) + " " + (4 + (hi - vals[i]) / ((hi - lo) || 1) * (H - 8)).toFixed(1);
+        return `<path d="${d}" fill="none" style="stroke:${cor}" stroke-width="${larg}" stroke-linejoin="round"/>`; };
+      return `<button class="mini" type="button" data-venc="${info.v}" aria-pressed="${info.v === st.venc}" aria-label="Abrir o vencimento ${dataBR(info.v)}">` +
+        `<div class="mini-cab"><b>${info.v.slice(0, 4)}</b><span>${fR(info.pu)} · <span class="tx">${fT(info.taxa)}</span></span></div>` +
+        `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${lin(S.t, "var(--taxa)", 1.4)}${lin(S.p, "var(--acao)", 1.8)}</svg></button>`; }).join("");
+  }
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-tipo],[data-venc],[data-per]"); if (!b || !IDX) return;
+    if (b.dataset.tipo) { st.tipo = b.dataset.tipo; st.venc = ""; st.vencidos = false; }
+    else if (b.dataset.venc) { st.venc = b.dataset.venc; if (b.classList.contains("mini")) $("principal").scrollIntoView({ block: "start", behavior: "smooth" }); }
+    else st.per = b.dataset.per;
+    render();
+  });
+  $("verVencidos").addEventListener("change", e => { st.vencidos = e.target.checked; render(); });
+  addEventListener("hashchange", () => { lerHash(); render(); });
+
+  // medição entre dois pontos: arrastar, ou clicar em um ponto e depois em outro
+  const idxDe = (g, svg, clientX) => { const caixa = svg.getBoundingClientRect(), px = (clientX - caixa.left) / caixa.width * g.W, alvo = g.x0 + Math.max(0, Math.min(1, (px - g.m.l) / (g.W - g.m.l - g.m.r))) * (g.x1 - g.x0);
+    let lo = 0, hi = g.dd.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (g.dd[mid] < alvo) lo = mid; else hi = mid; } return alvo - g.dd[lo] < g.dd[hi] - alvo ? lo : hi; };
+  function pintarMedida() {
+    const g = graficos.get("g"), svg = document.querySelector("svg[data-g]"), el = $("medida"); if (!g || !svg || !el) return;
+    const xDe = i => g.m.l + (g.x1 === g.x0 ? 0 : (g.dd[i] - g.x0) / (g.x1 - g.x0)) * (g.W - g.m.l - g.m.r), linha = (cls, i) => { const l = svg.querySelector(cls); if (i === null) l.setAttribute("visibility", "hidden"); else { l.setAttribute("x1", xDe(i)); l.setAttribute("x2", xDe(i)); l.setAttribute("visibility", "visible"); } };
+    linha(".pA", med.a); linha(".pB", med.b); const fx = svg.querySelector(".faixa");
+    if (med.a === null || med.b === null || med.a === med.b) { fx.setAttribute("visibility", "hidden");
+      el.innerHTML = med.a === null ? `<span class="hint">Para medir um intervalo, <b>clique e arraste</b> sobre o gráfico, ou clique em dois pontos.</span>` : `<span class="hint">Primeiro ponto em <b>${dataBR(isoDe(g.base + g.dd[med.a]))}</b>. Clique no segundo ponto.</span>`; return; }
+    const a = Math.min(med.a, med.b), b = Math.max(med.a, med.b), isoA = isoDe(g.base + g.dd[a]), isoB = isoDe(g.base + g.dd[b]), dias = g.dd[b] - g.dd[a], anos = dias / 365.25;
+    fx.setAttribute("x", xDe(a)); fx.setAttribute("width", xDe(b) - xDe(a)); fx.setAttribute("visibility", "visible");
+    const vp = (g.pp[b] / g.pp[a] - 1) * 100, aa = anos >= 0.25 ? (Math.pow(g.pp[b] / g.pp[a], 1 / anos) - 1) * 100 : null, dt = g.tt[b] - g.tt[a], sinal = v => (v > 0 ? "+" : "") + nf(2).format(v);
+    const cls = v => v > 0 ? "sobe" : v < 0 ? "desce" : "", prazo = dias < 60 ? dias + " dias" : anos < 1 ? Math.round(dias / 30.44) + " meses" : nf(1).format(anos) + " anos";
+    let h = `<div class="med-cab"><b>De ${dataBR(isoA)} a ${dataBR(isoB)}</b><span class="hint">${prazo}</span><button type="button" class="limpar" data-limpar="1">Limpar</button></div><div class="med-itens">` +
+      `<div class="med-item pu"><span>Preço</span><b class="${cls(vp)}">${sinal(vp)}%</b><small>de ${fR(g.pp[a])} para ${fR(g.pp[b])}${aa !== null ? " · " + sinal(aa) + "% ao ano" : ""}</small></div>` +
+      `<div class="med-item tx"><span>Taxa</span><b class="${cls(dt)}">${sinal(dt)} p.p.</b><small>de ${fT(g.tt[a])} para ${fT(g.tt[b])} (pontos percentuais)</small></div>`;
+    if (MACRO) { const sa = selicAcum(g.base + g.dd[a], g.base + g.dd[b]), ia = ipcaAcum(isoA, isoB), sA = selicEm(isoA), sB = selicEm(isoB), iA = ipca12Em(isoA), iB = ipca12Em(isoB);
+      // dois números por índice: quanto rendeu ou subiu no intervalo (acumulado) e quanto a própria taxa mudou (variação)
+      const dupla = (rot, acum, notaAcum, vA, vB) => `<div class="med-item"><span>${rot}</span>` +
+        `<div class="par"><div><em>Acumulado</em><b>${acum}</b></div>` + (vA !== null && vB !== null ? `<div><em>Variação</em><b class="${cls(vB - vA)}">${sinal(vB - vA)} p.p.</b></div>` : "") + `</div>` +
+        `<small>${notaAcum}${vA !== null && vB !== null ? " · de " + fT(vA) + " para " + fT(vB) : ""}</small></div>`;
+      h += dupla("Selic", "≈ " + sinal(sa) + "%", "aproximado, pela meta", sA, sB) +
+        (ia ? dupla("IPCA", sinal(ia.pct) + "%", ia.meses + (ia.meses === 1 ? " mês cheio" : " meses cheios"), iA, iB) : ""); }
+    el.innerHTML = h + `</div>` + (g.cupom ? `<p class="hint" style="margin:8px 0 0">Este título paga juros no caminho, e a variação do preço não os inclui.</p>` : "");
+  }
+  let arrasto = null;
+  document.addEventListener("pointerdown", e => { const svg = e.target.closest && e.target.closest("svg[data-g]"), g = graficos.get("g"); if (!svg || !g || (e.pointerType === "mouse" && e.button)) return;
+    arrasto = { svg, x: e.clientX, i: idxDe(g, svg, e.clientX), moveu: false }; });
+  document.addEventListener("pointermove", e => { if (!arrasto) return; const g = graficos.get("g");
+    if (Math.abs(e.clientX - arrasto.x) > 6) { arrasto.moveu = true; med = { a: arrasto.i, b: idxDe(g, arrasto.svg, e.clientX) }; pintarMedida(); } });
+  const soltar = e => { if (!arrasto) return; const g = graficos.get("g");
+    if (!arrasto.moveu) { if (med.a === null || med.b !== null) med = { a: arrasto.i, b: null }; else med.b = arrasto.i; pintarMedida(); }
+    arrasto = null; };
+  document.addEventListener("pointerup", soltar); document.addEventListener("pointercancel", () => { arrasto = null; });
+  document.addEventListener("click", e => { if (e.target.closest("[data-limpar]")) { med = { a: null, b: null }; pintarMedida(); } });
+  document.addEventListener("change", e => { const c = e.target.closest("[data-extra]"); if (!c) return; st[c.dataset.extra] = c.checked; render(); });
+  const mover = e => {
+    const svg = e.target.closest && e.target.closest("svg[data-g]"); if (!svg) return;
+    const g = graficos.get("g"), caixa = svg.getBoundingClientRect(), tip = svg.parentNode.querySelector(".tip"), cur = svg.querySelector(".cur"); if (!g) return;
+    const px = ((e.touches ? e.touches[0].clientX : e.clientX) - caixa.left) / caixa.width * g.W, alvo = g.x0 + Math.max(0, Math.min(1, (px - g.m.l) / (g.W - g.m.l - g.m.r))) * (g.x1 - g.x0);
+    let lo = 0, hi = g.dd.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (g.dd[mid] < alvo) lo = mid; else hi = mid; }
+    const i = alvo - g.dd[lo] < g.dd[hi] - alvo ? lo : hi, xx = g.m.l + (g.x1 === g.x0 ? 0 : (g.dd[i] - g.x0) / (g.x1 - g.x0)) * (g.W - g.m.l - g.m.r);
+    cur.setAttribute("x1", xx); cur.setAttribute("x2", xx); cur.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>${dataBR(isoDe(g.base + g.dd[i]))}</b><div><i style="background:var(--acao)"></i>Preço: <b>${fR(g.pp[i])}</b></div><div><i style="background:var(--taxa)"></i>Taxa: <b>${fT(g.tt[i])}</b></div>` + g.extras.map(x => x.vals[i] === null ? "" : `<div><i style="background:${x.cor}"></i>${x.rot}: <b>${fT(x.vals[i])}</b></div>`).join("");
+    tip.hidden = false; tip.style.left = Math.min(Math.max(xx / g.W * 100, 14), 86) + "%";
+  };
+  document.addEventListener("mousemove", mover); document.addEventListener("touchstart", mover, { passive: true }); document.addEventListener("touchmove", mover, { passive: true });
+  document.addEventListener("mouseout", e => { const svg = e.target.closest && e.target.closest("svg[data-g]"); if (svg && !svg.contains(e.relatedTarget)) { svg.querySelector(".cur").setAttribute("visibility", "hidden"); svg.parentNode.querySelector(".tip").hidden = true; } });
+  let larg = window.innerWidth; addEventListener("resize", () => { if ((larg < 640) !== (window.innerWidth < 640)) { larg = window.innerWidth; if (IDX) render(); } });
+
+  fetch(DADOS + "indice.json").then(r => r.json()).then(j => {
+    IDX = j; const venda = j.tipos.reduce((s, t) => s + t.tit.filter(x => x.st === "venda").length, 0), todos = j.tipos.reduce((s, t) => s + t.tit.length, 0);
+    $("fonte").innerHTML = `<b>Dados oficiais.</b> Tesouro Nacional, preços e taxas até ${dataBR(j.ate)}. ${venda} títulos em venda e ${todos} no histórico, desde 2004.`;
+    lerHash(); render();
+    fetch(DADOS + "macro.json").then(r => r.ok ? r.json() : null).then(m => { if (m) { MACRO = m; render(); } }).catch(() => {});
+  }).catch(e => { console.error(e); $("fonte").textContent = "Não foi possível carregar os dados."; });
+})();
+</script>
