@@ -1,0 +1,28 @@
+name: O Fundamentalista (balanços, semanal)
+on:
+  schedule:
+    - cron: "17 9 * * 1"      # 6h17 de Brasília, segunda (a CVM atualiza os arquivos uma vez por semana)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: gravar-dados
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Baixar balanços da CVM e cotações da B3
+        run: sh o-fundamentalista/baixar.sh cvm /tmp/cvm && sh o-fundamentalista/baixar.sh b3 /tmp/b3
+      - name: Gerar
+        working-directory: o-fundamentalista
+        run: |
+          python3 gerar_fundamentos.py /tmp/cvm fundamentos.json --base
+          python3 gerar_dados.py fundamentos.json /tmp/b3 dados.json setores-b3.json --base
+      - name: Conferir
+        run: python3 conferir.py fundamentalista --series
+      - name: Gravar
+        run: |
+          sh gravar.sh o-fundamentalista "O Fundamentalista: balanços e cotações de $(python3 conferir.py fundamentalista --data)"

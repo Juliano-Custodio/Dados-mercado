@@ -1,0 +1,26 @@
+name: O Fundamentalista (cotações, diário)
+on:
+  schedule:
+    - cron: "43 9 * * 2-6"    # 6h43 de Brasília, de terça a sábado
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: gravar-dados
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Baixar cotações da B3
+        run: sh o-fundamentalista/baixar.sh b3 /tmp/b3
+      - name: Gerar
+        working-directory: o-fundamentalista
+        run: python3 gerar_dados.py fundamentos.json /tmp/b3 dados.json setores-b3.json --base
+      - name: Conferir
+        run: python3 conferir.py fundamentalista
+      - name: Gravar
+        run: |
+          sh gravar.sh o-fundamentalista "O Fundamentalista: cotações de $(python3 conferir.py fundamentalista --data)"
