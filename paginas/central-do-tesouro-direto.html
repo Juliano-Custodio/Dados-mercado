@@ -215,6 +215,13 @@ h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; color: var(--
     let lo = Math.min(...vals), hi = Math.max(...vals); if (hi === lo) { hi += Math.abs(hi) * 0.01 || 0.1; lo -= Math.abs(lo) * 0.01 || 0.1; }
     const p = passoBom((hi - lo) / n); lo = Math.floor(lo / p) * p; hi = Math.ceil(hi / p) * p; const t = []; for (let v = lo; v <= hi + p / 1e6; v += p) t.push(+v.toFixed(8)); return { lo, hi, t };
   }
+  // escala com um número exato de marcas, para os dois eixos dividirem a mesma grade sem desperdiçar altura
+  function escalaN(vals, k) {
+    let mn = Math.min(...vals), mx = Math.max(...vals); if (mx === mn) { mx += Math.abs(mx) * 0.01 || 0.1; mn -= Math.abs(mn) * 0.01 || 0.1; }
+    let p = passoBom((mx - mn) / (k - 1)), lo = Math.floor(mn / p) * p;
+    for (let i = 0; i < 6 && lo + p * (k - 1) < mx - p / 1e6; i++) { p = passoBom(p * 1.01); lo = Math.floor(mn / p) * p; }
+    const t = []; for (let i = 0; i < k; i++) t.push(+(lo + p * i).toFixed(8)); return { lo, hi: t[k - 1], t };
+  }
   const graficos = new Map();
   // meta da Selic no dia (a base guarda só os dias em que mudou) e IPCA acumulado em 12 meses no mês do dia
   function selicEm(iso) { const L = MACRO.selic; let lo = 0, hi = L.length - 1; if (iso < L[0][0]) return null; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (L[mid][0] <= iso) lo = mid; else hi = mid - 1; } return L[lo][1]; }
@@ -232,16 +239,15 @@ h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; color: var(--
     const extras = [];
     if (MACRO && st.selic) extras.push({ rot: "Selic (meta)", cor: "var(--ink)", traco: "7 4", vals: dd.map(d => selicEm(isoDe(base + d))) });
     if (MACRO && st.ipca) extras.push({ rot: "IPCA em 12 meses", cor: "var(--ipca)", traco: "2 4", vals: dd.map(d => ipca12Em(isoDe(base + d))) });
-    const eP = escala(pp, 5), eT = escala(tt.concat(...extras.map(x => x.vals.filter(v => v !== null))), 5);
-    // os dois eixos usam o mesmo número de linhas de grade, para as marcas dos dois lados coincidirem
-    const nl = Math.max(eP.t.length, eT.t.length); for (const e of [eP, eT]) { const p = e.t[1] - e.t[0]; while (e.t.length < nl) { e.t.push(+(e.hi + p).toFixed(8)); e.hi += p; } }
+    const eP = escala(pp, 5), eT = escalaN(tt.concat(...extras.map(x => x.vals.filter(v => v !== null))), eP.t.length);
+    // os dois eixos usam o mesmo número de linhas de grade (escalaN), para as marcas dos dois lados coincidirem
     const x0 = dd[0], x1 = dd[n - 1], x = d => m.l + (x1 === x0 ? 0 : (d - x0) / (x1 - x0)) * (W - m.l - m.r);
     const yP = v => m.t + (eP.hi - v) / (eP.hi - eP.lo) * (H - m.t - m.b), yT = v => m.t + (eT.hi - v) / (eT.hi - eT.lo) * (H - m.t - m.b);
-    let s = "";
+    let s = ""; const passoT = eT.t[1] - eT.t[0], inteiro = v => Math.abs(v - Math.round(v)) < 1e-9, casasT = inteiro(passoT) ? 0 : inteiro(passoT * 10) ? 1 : 2;  // só as casas que o passo pede: cabe no celular
     eP.t.forEach((v, i) => { const y = yP(v);
       s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" style="stroke:var(--grid)"/>` +
         `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="${fs}" style="fill:var(--acao)" font-family="Geist Mono, monospace">${fEixoR(v)}</text>` +
-        `<text x="${W - m.r + 8}" y="${y + 4}" font-size="${fs}" style="fill:var(--taxa)" font-family="Geist Mono, monospace">${nf(2).format(eT.t[i])}%</text>`; });
+        `<text x="${W - m.r + 8}" y="${y + 4}" font-size="${fs}" style="fill:var(--taxa)" font-family="Geist Mono, monospace">${nf(casasT).format(eT.t[i])}%</text>`; });
     // marcas do eixo do tempo: anos; em períodos curtos, meses
     const anos = (x1 - x0) / 365.25, d0 = new Date((base + x0) * MS), d1 = new Date((base + x1) * MS);
     const cada = anos > 14 ? 4 : anos > 7 ? 2 : 1, meses = anos <= 3.2, cadaMes = anos <= 1.2 ? (estreito ? 3 : 2) : anos <= 2 ? (estreito ? 6 : 3) : 6;
