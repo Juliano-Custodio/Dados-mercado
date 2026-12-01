@@ -52,3 +52,23 @@ A página do Tesouro está neste repositório, em `paginas/central-do-tesouro-di
 ## 5. O que não muda
 
 As páginas (HTML) continuam sendo entregues como hoje. Só os dados mudam de lugar.
+
+## 6. Gráficos do Tesouro dentro dos textos (guias), desde 01/12/2026
+
+Os guias do blog usam peças que leem os dados daqui e se atualizam sozinhas. É um arquivo só, sem dependência:
+`componentes/grafico-tesouro.js`. Incluir uma vez na página do guia e manter no texto as marcações abaixo.
+
+| Marcação | O que vira |
+|---|---|
+| `<div data-td="grafico" data-tipo="ipca" data-venc="2045-05-15" data-anos="5">` | Gráfico de preço e taxa, vivo, dos últimos 5 anos (`data-anos="t"` = tudo) |
+| o mesmo, com `data-de="2017-02-08" data-ate="2023-12-29"` | Gráfico com o período travado, para um caso histórico citado no texto |
+| `data-medir="2019-11-04,2023-02-03"`, `data-selic`, `data-ipca` | Intervalo já marcado e linhas ligadas ao abrir |
+| `<div data-td="tabela">` | Os títulos à venda hoje, por tipo |
+| `<span data-td="hoje" data-tipo="selic">` | Frase com os prazos e as taxas de hoje daquele tipo |
+
+- **De onde lê:** em `julianocustodio.life`, de `/dados/tesouro-direto/` (a mesma rota da Central). Precisa passar também a subpasta `titulos/`, que tem um arquivo leve por vencimento (`titulos/ipca-2045-05-15.json`, cerca de 40 KB). Se a subpasta não passar, a peça usa o arquivo do tipo inteiro, mais pesado.
+- **Reserva:** o que estiver dentro da marcação (uma imagem, um texto) aparece até a peça carregar e continua lá se ela não carregar. É também o que o Google, as IAs e a newsletter enxergam.
+- **Carrega só quando chega perto da tela,** então não pesa na abertura da página.
+- **Texto novo na página depois de aberta:** chamar `GraficoTesouro.iniciar()`.
+- **Estilo:** as classes começam com `tdg-` e as cores são variáveis `--tdg-*`, para ajustar à identidade do site sem mexer no arquivo.
+

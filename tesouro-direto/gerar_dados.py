@@ -7,6 +7,7 @@ Uso:  python3 gerar_dados.py <pasta_de_saida> [arquivo.csv]
 Sem o CSV, baixa da fonte. Grava em <pasta_de_saida>:
   indice.json        os tipos, na ordem da página, e os vencimentos de cada um (com o último preço e taxa)
   <tipo>.json        a série diária de cada vencimento daquele tipo
+  titulos/<tipo>-<vencimento>.json   a mesma série, um arquivo por vencimento (gráficos dos guias)
   macro.json         meta da Selic (dias em que mudou) e IPCA mensal, do Banco Central
 
 Em cada dia vale a taxa e o PU de COMPRA (o que o investidor paga para investir). Quando o Tesouro suspende
@@ -85,6 +86,10 @@ for nome_fonte, chave, nome, desc, idx in TIPOS:
                        # (o IGP-M+ não é vendido desde 2006, embora a fonte ainda traga preço de compra)
                        "st": "vencido" if ds[-1] != ULTIMA else "resgate" if ult[2] or chave == "igpm-juros" else "venda"})
     json.dump(titulos, open(f"{SAIDA}/{chave}.json", "w"), separators=(",", ":"))
+    # um arquivo leve por vencimento, para os gráficos embutidos nos guias do blog (cada um baixa só o seu título)
+    os.makedirs(f"{SAIDA}/titulos", exist_ok=True)
+    for venc, serie_t in titulos.items():
+        json.dump(serie_t, open(f"{SAIDA}/titulos/{chave}-{venc}.json", "w"), separators=(",", ":"))
     indice["tipos"].append({"k": chave, "n": nome, "desc": desc, "idx": idx, "tit": resumo})
     print(nome, len(resumo), "vencimentos;", sum(1 for x in resumo if x["st"] == "venda"), "em venda", file=sys.stderr)
 json.dump(indice, open(f"{SAIDA}/indice.json", "w"), ensure_ascii=False, separators=(",", ":"))

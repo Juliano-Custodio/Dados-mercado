@@ -15,3 +15,5 @@ formato mudar, o fluxo falha sem gravar nada e o GitHub avisa o dono por e-mail.
 Rodar à mão: aba **Actions**, escolher o fluxo, **Run workflow**.
 
 Os dados são informativos e não constituem recomendação de investimento.
+
+`componentes/grafico-tesouro.js` é a peça que desenha gráficos e quadros do Tesouro dentro dos textos do blog, lendo os dados daqui. Como usar: `PARA-O-SITE.md`, seção 6.
