@@ -317,7 +317,22 @@ for isin, cnpj in sorted(por_isin.items()):
         venc[rot] = sum(fr(compl.get(f"Percentual_Vencimento_Receita_FII_Faixa_{x}")) or 0 for x in faixas)
     tem_venc = sum(venc.values()) > 0.01
     idx = {k: fr(compl.get(f"Percentual_Indexador_Receita_FII_{k}")) or 0 for k in ("IPCA", "IGPM", "INPC", "INCC")}
-    res_fin, rend_decl = f(res.get("Resultado_Trimestral_Liquido_Financeiro")), f(res.get("Rendimentos_Declarados"))
+    # o rendimento declarado vem acumulado no semestre: no 2º e no 4º trimestre desconta-se o do trimestre anterior
+    decl_tri = {}
+    rcf = TRI.get("resultado_contabil_financeiro", {}).get(cnpj, {})
+    ant = None
+    for d in sorted(rcf):
+        r0 = rcf[d][0]
+        rt, ac, de = f(r0.get("Resultado_Trimestral_Liquido_Financeiro")), f(r0.get("Resultado_Financeiro_Liquido_Acumulado")), f(r0.get("Rendimentos_Declarados"))
+        acumulado = rt is not None and ac is not None and abs(ac - rt) > 0.02 * max(abs(ac), abs(rt), 1)
+        if de is None:
+            decl_tri[d] = None
+        elif acumulado:
+            decl_tri[d] = de - ant if ant is not None and d[5:7] in ("06", "12") else None
+        else:
+            decl_tri[d] = de
+        ant = de
+    res_fin, rend_decl = f(res.get("Resultado_Trimestral_Liquido_Financeiro")), decl_tri.get(dt_res)
     aluguel = f(res.get("Receita_Aluguel_Investimento_Financeiro"))
     _, carteira = ult_tri("ativo")
     cart = collections.Counter()
@@ -370,8 +385,8 @@ for isin, cnpj in sorted(por_isin.items()):
         "dy_ult": arr(rend_ult * 12 / preco) if rend_ult else None, "dy12_vp": arr(rend12 / vp) if rend12 and vp and vp > 0 else None,
         "rend_var": arr(rend_ult / media12 - 1) if rend_ult and media12 else None, "amort12": arr(amort12, 4) or None,
         "ret12": arr(v12 + (rend12 + amort12) / (preco / (1 + v12))) if v12 is not None and v12 > -1 else None,
-        "rent_patr12": arr((vp + rend12 + amort12) / vp_antes - 1) if vp and vp_antes and vp_antes > 0 else None, "taxa12": arr(tx12, 5) if len(ult12) == 12 and tx12 else None,
-        "alav": arr(obrig / ativo) if ativo else None, "passivo_pl": arr(passivo / pl) if pl and pl > 0 else None,
+        "rent_patr12": arr((vp + rend12 + amort12) / vp_antes - 1) if vp and vp_antes and vp_antes > 0 else None, "taxa12": arr(tx12, 5) if len(ult12) == 12 and 0 < tx12 <= 0.05 else None,
+        "alav": arr(obrig / ativo) if ativo and obrig >= 0 else None, "passivo_pl": arr(passivo / pl) if pl and pl > 0 else None,
         "caixa": arr(comp["caixa"] / ativo) if ativo else None, "pct_imoveis": arr(comp["imoveis"] / ativo) if ativo else None,
         "pct_papel": arr(comp["papel"] / ativo) if ativo else None, "pct_fii": arr(comp["fii"] / ativo) if ativo else None,
         "pct_outros": arr(comp["outros"] / ativo) if ativo else None,
@@ -379,14 +394,15 @@ for isin, cnpj in sorted(por_isin.items()):
         "decl_cota": arr(rend_decl / cotas, 4) if rend_decl is not None and cotas else None,
         "payout": arr(rend_decl / res_fin) if rend_decl and res_fin and res_fin > 0 and rend_decl / res_fin <= 5 else None,
         "n_imoveis": len(imoveis) or None, "abl": round(abl) if abl else None, "vacancia": arr(vac) if tijolo else None, "vac_obs": vac_obs,
-        "inadimplencia": arr(inad) if tijolo and inad is not None and 0 <= inad <= 1 else None, "maior_imovel": arr(maior_im) if tijolo and maior_im else None,
-        "vm_m2": round(vm / abl) if tijolo and vm and comp["imoveis"] / (ativo or 1) > 0.6 else None,
-        "vp_m2": round(pl / abl) if tijolo and pl and comp["imoveis"] / (ativo or 1) > 0.6 else None,
-        "aluguel_m2": arr(aluguel / 3 / abl, 2) if tijolo and aluguel and aluguel > 0 else None,
+        "inadimplencia": arr(inad) if tijolo and inad is not None and 0 <= inad <= 1 else None, "maior_imovel": arr(maior_im) if tijolo and maior_im and 0 < maior_im <= 1 else None,
+        # por m² só quando a área informada é plausível (há fundo que informa hectare, e fundo com 80 m²)
+        "vm_m2": round(vm / abl) if tijolo and vm and abl >= 1000 and comp["imoveis"] / (ativo or 1) > 0.6 and 200 <= vm / abl <= 100000 else None,
+        "vp_m2": round(pl / abl) if tijolo and pl and abl >= 1000 and comp["imoveis"] / (ativo or 1) > 0.6 and 200 <= pl / abl <= 100000 else None,
+        "aluguel_m2": arr(aluguel / 3 / abl, 2) if tijolo and aluguel and abl >= 1000 and 1 <= aluguel / 3 / abl <= 1000 else None,
         "venc_12m": arr(venc["ate12"]) if tem_venc else None, "venc_36m": arr(venc["acima36"]) if tem_venc else None,
         "idx_ipca": arr(idx["IPCA"]) if sum(idx.values()) > 0.01 else None, "idx_igpm": arr(idx["IGPM"]) if sum(idx.values()) > 0.01 else None,
         "n_cri": cart.get("CRI/CRA") or None, "n_fii": cart.get("FII") or None,
-        "maior_ativo": arr(valor_cart[0][0] / pl) if valor_cart and pl and pl > 0 else None,
+        "maior_ativo": arr(valor_cart[0][0] / pl) if valor_cart and pl and pl > 0 and valor_cart[0][0] / pl <= 1.2 else None,
     }
     fundos.append({k: v for k, v in linha.items() if v is not None})
 
@@ -398,7 +414,7 @@ for isin, cnpj in sorted(por_isin.items()):
     tris = []
     for d in sorted(TRI.get("resultado_contabil_financeiro", {}).get(cnpj, {})):
         r = TRI["resultado_contabil_financeiro"][cnpj][d][0]
-        tris.append([d, arr(f(r.get("Resultado_Trimestral_Liquido_Financeiro")), 0), arr(f(r.get("Rendimentos_Declarados")), 0),
+        tris.append([d, arr(f(r.get("Resultado_Trimestral_Liquido_Financeiro")), 0), arr(decl_tri.get(d), 0),
                      arr(f(r.get("Receita_Aluguel_Investimento_Financeiro")), 0), arr(f(r.get("Resultado_Liquido_Total_Contabil")), 0)])
     fichas[cod] = {
         "nome_completo": nome.strip(), "isin": isin, "site": (u.get("Site") or "").strip() or None, "prazo": u.get("Prazo_Duracao") or None,
