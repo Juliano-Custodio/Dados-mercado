@@ -39,6 +39,7 @@ Com a cópia lá, o arquivo local tem prioridade sobre o `rewrite` e a página c
 |---|---|---|
 | O Fundamentalista | `/dados/o-fundamentalista/dados.json`, `/dados/o-fundamentalista/base/grupos.json`, `/dados/o-fundamentalista/base/series/0.json` a `9.json` | `o-fundamentalista/` (mesmos nomes de hoje) |
 | Central do Tesouro Direto (nova) | `/dados/tesouro-direto/indice.json`, `macro.json` e um arquivo por tipo (`prefixado.json`, `ipca-juros.json`...) | `tesouro-direto/` |
+| Fundos Imobiliários | `/dados/fundos-imobiliarios/dados.json`, `fichas/0.json` a `9.json` e `relatorios.json` (resumos dos relatórios gerenciais e fatos relevantes, guia Relatórios da ficha) | `fundos-imobiliarios/` |
 
 A página do Tesouro está neste repositório, em `paginas/central-do-tesouro-direto.html`. Ela já sabe onde buscar: quando roda em `julianocustodio.life`, lê de `/dados/tesouro-direto/`; fora do site, lê da pasta `dados/` ao lado. **Não é preciso trocar nenhum caminho dentro do arquivo.** Endereço sugerido: `/ferramentas/central-do-tesouro-direto`, ao lado de O Fundamentalista. Testada em 30/11/2026 contra os dados que o site já serve: os 8 tipos de título abrem, sem erro, no computador e no celular.
 
@@ -72,3 +73,7 @@ Os guias do blog usam peças que leem os dados daqui e se atualizam sozinhas. É
 - **Texto novo na página depois de aberta:** chamar `GraficoTesouro.iniciar()`.
 - **Estilo:** as classes começam com `tdg-` e as cores são variáveis `--tdg-*`, para ajustar à identidade do site sem mexer no arquivo.
 
+
+## 7. Fundos Imobiliários: ficha em cinco guias (07/12/2026)
+
+A página está em `paginas/fundos-imobiliarios.html` e, como a do Tesouro, já sabe onde buscar os dados (no site, `/dados/fundos-imobiliarios/`). A ficha do fundo passou a ter cinco guias: Indicadores, Relatórios, Gráficos, Carteira e Rendimentos. A guia Relatórios lê o arquivo novo `fundos-imobiliarios/relatorios.json`; se ele não passar pela rota, a guia avisa que não carregou e o resto da página funciona normalmente. O endereço guarda a guia aberta (`#v=ficha&f=HGLG11&p=rel`). Para conferir: abrir a ficha do HGLG11 e clicar em Relatórios; deve aparecer o resumo do relatório gerencial de outubro de 2026.
